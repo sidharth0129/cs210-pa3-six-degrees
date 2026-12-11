@@ -50,17 +50,25 @@ int Network::indexOf(const std::string& name) const {
 
 // ===================== SETUP =====================
 
-// TODO 6: make people_ an array of MAX_PEOPLE pointers, all nullptr.
+// DONE 6: make people_ an array of MAX_PEOPLE pointers, all nullptr.
 // graph_ needs room for MAX_PEOPLE vertices.
 Network::Network() : people_(nullptr), graph_(MAX_PEOPLE) {
+    people_ = new Person*[MAX_PEOPLE];
+    for (int i = 0; i < MAX_PEOPLE; i++) {
+        people_[i] = nullptr;
+    }
 }
 
-// TODO 7: free every Person and the people_ array.
+// DONE 7: free every Person and the people_ array.
 // (graph_ and index_ clean up after themselves.)
 Network::~Network() {
+    for (int i = 0; i < graph_.numVertices(); i++) {
+        delete people_[i];
+    }
+    delete[] people_;
 }
 
-// TODO 8: open the network file and build the network.
+// DONE 8: open the network file and build the network.
 //   The file has two kinds of lines:
 //     PERSON <name> <bio>     name is one word. bio is the rest of the line.
 //     FRIENDS <name> <name>
@@ -77,7 +85,61 @@ Network::~Network() {
 //       Error: unknown line: <line>
 //   - Return false right after printing any error. Return true at the end.
 bool Network::load(const std::string& fileName) {
-    return false;
+    std::ifstream in(fileName);
+
+    if (!in.is_open()) {
+        std::cout << "Error: could not open file " << fileName << std::endl;
+        return false;
+    }
+
+    std::string line;
+
+    while (nextLine(in, line)) {
+        std::string keyword;
+        std::string rest;
+        splitFirst(line, keyword, rest);
+
+        if (keyword == "PERSON") {
+            std::string name;
+            std::string bio;
+            splitFirst(rest, name, bio);
+
+            if (indexOf(name) != -1) {
+                std::cout << "Error: " << name << " is listed twice." << std::endl;
+                return false;
+            }
+            int vertex = graph_.addVertex();
+            people_[vertex] = new Person(name, bio);
+            index_[name] = vertex;
+        }
+
+        else if (keyword == "FRIENDS") {
+            std::string name1;
+            std::string name2;
+            splitFirst(rest, name1, name2);
+
+            int vertex1 = indexOf(name1);
+            if (vertex1 == -1) {
+                std::cout << "Error: " << name1 << " is not in the network." << std::endl;
+                return false;
+            }
+            int vertex2 = indexOf(name2);
+
+            if (vertex2 == -1) {
+                std::cout << "Error: " << name2 << " is not in the network." << std::endl;
+                return false;
+            }
+            if (!graph_.addEdge(vertex1, vertex2)) {
+                std::cout << "Error: bad friendship " << name1 << " " << name2 << "." << std::endl;
+                return false;
+            }
+        }
+        else {
+            std::cout << "Error: unknown line: " << line << std::endl;
+            return false;
+        }
+    }
+    return true;
 }
 
 // ===================== SEARCHING =====================
