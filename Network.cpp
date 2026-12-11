@@ -290,13 +290,24 @@ void Network::suggestFriends(const std::string& name) const {
 
 // ===================== GROUPS =====================
 
-// TODO 12: depth-first search. Give v and everyone reachable from v the same groupNumber.
+// DONE 12: depth-first search. Give v and everyone reachable from v the same groupNumber.
 //   - Must be recursive.
 //   - group[w] is 0 if w has not been given a group yet.
 void Network::markGroup(int v, int* group, int groupNumber) const {
+    if (group[v] != 0) {
+        return;
+    }
+    group[v] = groupNumber;
+
+    for (Node<int>* current = graph_.neighbors(v);
+         current != nullptr;
+         current = current->next) {
+
+        markGroup(*current->data, group, groupNumber);
+         }
 }
 
-// TODO 13: print every friend group.
+// DONE 13: print every friend group.
 //   - Groups are numbered 1, 2, 3, ... Start a new group at the first person,
 //     in vertex order, who does not have a group yet.
 //   - Print exactly:
@@ -305,6 +316,46 @@ void Network::markGroup(int v, int* group, int groupNumber) const {
 //       Group <g> (<size>): <name>, <name>, ...
 //     with names in vertex order.
 void Network::friendGroups() const {
+    int n = graph_.numVertices();
+
+    int* group = new int[n];
+    for (int i = 0; i < n; i++) {
+        group[i] = 0;
+    }
+    int groupCount = 0;
+
+    for (int i = 0; i < n; i++) {
+        if (group[i] == 0) {
+            groupCount++;
+            markGroup(i, group, groupCount);
+        }
+    }
+    int* size = new int[groupCount + 1];
+    for (int i = 0; i <= groupCount; i++) {
+        size[i] = 0;
+    }
+    for (int i = 0; i < n; i++) {
+        size[group[i]]++;
+    }
+    std::cout << "Friend groups: " << groupCount << std::endl;
+
+    for (int g = 1; g <= groupCount; g++) {
+        std::cout << "Group " << g << " (" << size[g] << "): ";
+
+        int printed = 0;
+        for (int i = 0; i < n; i++) {
+            if (group[i] == g) {
+                if (printed > 0) {
+                    std::cout << ", ";
+                }
+                std::cout << people_[i]->getName();
+                printed++;
+            }
+        }
+        std::cout << std::endl;
+    }
+    delete[] size;
+    delete[] group;
 }
 
 // ===================== STATS =====================
