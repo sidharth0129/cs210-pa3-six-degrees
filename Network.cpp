@@ -144,16 +144,42 @@ bool Network::load(const std::string& fileName) {
 
 // ===================== SEARCHING =====================
 
-// TODO 9: breadth-first search from start.
+// DONE 9: breadth-first search from start.
 //   When it finishes:
 //     dist[v]   is the fewest friendships from start to v, or -1 if v cannot be reached.
 //     parent[v] is the vertex BFS came from to reach v, or -1 for start and unreached vertices.
 //   - Use Queue<int>. enqueue(new int(v)). Every pointer you dequeue, you delete.
 //   - Visit neighbors in the order neighbors() gives them.
 void Network::bfs(int start, int* parent, int* dist) const {
+    int n = graph_.numVertices();
+
+    for (int i = 0; i < n; i++) {
+        parent[i] = -1;
+        dist[i] = -1;
+    }
+    Queue<int> queue;
+    dist[start] = 0;
+    queue.enqueue(new int(start));
+
+    while (!queue.isEmpty()) {
+        int* currentPtr = queue.dequeue();
+        int current = *currentPtr;
+        delete currentPtr;
+
+        Node<int>* neighbor = graph_.neighbors(current);
+        while (neighbor != nullptr) {
+            int next = *neighbor->data;
+            if (dist[next] == -1) {
+                dist[next] = dist[current] + 1;
+                parent[next] = current;
+                queue.enqueue(new int(next));
+            }
+            neighbor = neighbor->next;
+        }
+    }
 }
 
-// TODO 10: print how a and b are connected.
+// DONE 10: print how a and b are connected.
 //   - If a name is not in the network, print exactly (check a first):
 //       Error: <name> is not in the network.
 //   - If a and b are the same person, print exactly:
@@ -165,9 +191,59 @@ void Network::bfs(int start, int* parent, int* dist) const {
 //       Path: <a> -> <name> -> ... -> <b>
 //   Hint: parent[] walks the path BACKWARD, from b to a.
 void Network::degreesOfSeparation(const std::string& a, const std::string& b) const {
+    int start = indexOf(a);
+
+    if (start == -1) {
+        std::cout << "Error: " << a << " is not in the network." << std::endl;
+        return;
+    }
+    int end = indexOf(b);
+
+    if (end == -1) {
+        std::cout << "Error: " << b << " is not in the network." << std::endl;
+        return;
+    }
+
+    if (start == end) {
+        std::cout << "That is the same person." << std::endl;
+        return;
+    }
+    int n = graph_.numVertices();
+    int* parent = new int[n];
+    int* dist = new int[n];
+
+    bfs(start, parent, dist);
+
+    if (dist[end] == -1) {
+        std::cout << a << " and " << b << " are not connected." << std::endl;
+        delete[] parent;
+        delete[] dist;
+        return;
+    }
+
+    std::cout << "Degrees of separation: " << dist[end] << std::endl;
+    int* path = new int[n];
+    int count = 0;
+
+    for (int current = end; current != -1; current = parent[current]) {
+        path[count] = current;
+        count++;
+    }
+    std::cout << "Path: ";
+
+    for (int i = count - 1; i >= 0; i--) {
+        std::cout << people_[path[i]]->getName();
+        if (i != 0) {
+            std::cout << " -> ";
+        }
+    }
+    std::cout << std::endl;
+    delete[] path;
+    delete[] parent;
+    delete[] dist;
 }
 
-// TODO 11: suggest new friends for name: friends of friends who are not
+// DONE 11: suggest new friends for name: friends of friends who are not
 // already friends with name, and are not name.
 //   - If name is not in the network, print exactly:
 //       Error: <name> is not in the network.
@@ -179,6 +255,37 @@ void Network::degreesOfSeparation(const std::string& a, const std::string& b) co
 //     If there are none, print:
 //         (none)
 void Network::suggestFriends(const std::string& name) const {
+    int person = indexOf(name);
+
+    if (person == -1) {
+        std::cout << "Error: " << name << " is not in the network." << std::endl;
+        return;
+    }
+
+    std::cout << "Friend suggestions for " << name << ":" << std::endl;
+
+    bool found = false;
+    int n = graph_.numVertices();
+    for (int i = 0; i < n; i++) {
+        if (i != person && !graph_.hasEdge(person, i)) {
+            int mutual = 0;
+            Node<int>* current = graph_.neighbors(i);
+            while (current != nullptr) {
+                if (graph_.hasEdge(person, *current->data)) {
+                    mutual++;
+                }
+                current = current->next;
+            }
+            if (mutual > 0) {
+                std::cout << "  " << people_[i]->getName()
+                          << " (" << mutual << " mutual)" << std::endl;
+                found = true;
+            }
+        }
+    }
+    if (!found) {
+        std::cout << "  (none)" << std::endl;
+    }
 }
 
 // ===================== GROUPS =====================
