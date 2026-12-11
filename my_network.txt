@@ -1,1 +1,34 @@
-PERSON Me Replace this file with YOUR network. See Section 10 of the assignment.
+PERSON Yuji Always willing to help his friends
+PERSON Megumi Quiet but dependable
+PERSON Nobara Confident and competitive
+PERSON Gojo The strongest teacher around
+PERSON Maki Trains harder than everyone else
+PERSON Panda More thoughtful than he looks
+PERSON Toge Usually keeps his words short
+PERSON Yuta Calm and extremely talented
+PERSON Nanami Treats everything like a job
+PERSON Todo Loves asking people questions
+PERSON Choso Very protective of his family
+PERSON Shoko Keeps everyone patched up
+PERSON Sukuna Causes problems wherever he goes
+PERSON Jogo Has a very short temper
+PERSON Hanami Prefers nature
+PERSON Mahito Enjoys causing chaos
+
+FRIENDS Yuji Megumi
+FRIENDS Yuji Nobara
+FRIENDS Megumi Gojo
+FRIENDS Nobara Gojo
+FRIENDS Gojo Maki
+FRIENDS Maki Panda
+FRIENDS Panda Toge
+FRIENDS Toge Yuta
+FRIENDS Yuta Nanami
+FRIENDS Nanami Todo
+FRIENDS Todo Choso
+FRIENDS Choso Shoko
+
+FRIENDS Sukuna Jogo
+FRIENDS Jogo Hanami
+FRIENDS Hanami Mahito
+FRIENDS Mahito Sukuna
